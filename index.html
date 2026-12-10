@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153e35">
+<meta name="description" content="Laundry and press business daily records and monthly billing">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Laundry Hisab</title>
+<style>
+:root{--green:#153e35;--green2:#1f6654;--bg:#f4f7f5;--card:#fff;--ink:#17231f;--muted:#687770;--line:#e2eae5;--red:#b83d3d;--amber:#a96b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--green);color:#fff;padding:20px 16px 18px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{font-weight:800;font-size:21px;letter-spacing:.2px}.sub{opacity:.8;font-size:12px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:15px 14px 40px}
+.monthrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 12px}
+.monthrow h2{font-size:18px;margin:0}.monthrow input{max-width:155px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--card);padding:14px;border:1px solid var(--line);border-radius:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:5px}
+.toolbar{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.toolbar input{flex:1;min-width:130px}
+button,.btn{border:0;border-radius:11px;background:var(--green2);color:white;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#e8efeb;color:var(--green)}button.danger{background:#f9e9e8;color:var(--red)}button.small{padding:8px 10px;font-size:12px}
+input{font:inherit;padding:11px 12px;border:1px solid #d7e1da;border-radius:10px;background:white;color:var(--ink);min-width:0;width:100%}
+.sectiontitle{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}.sectiontitle h3{margin:0;font-size:16px}
+.customer{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+.customer .info{flex:1;min-width:0}.customer b{display:block;font-size:15px}.customer small{color:var(--muted)}
+.customer .amount{text-align:right;font-weight:800;white-space:nowrap}.customer .amount small{display:block;font-weight:500}
+.empty{padding:25px;text-align:center;color:var(--muted);background:white;border:1px dashed #cbd8d0;border-radius:14px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}
+.card h3{margin:0 0 10px;font-size:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+.totalbar{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#edf5f0;border-radius:11px;margin:12px 0;font-weight:800}
+.entry{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}
+.entry small{color:var(--muted);display:block}.entry strong{white-space:nowrap}
+.pill{font-size:11px;border-radius:99px;padding:4px 8px;background:#eaf3ee;color:#246348}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:0;border-radius:18px;padding:0;width:min(94vw,480px);box-shadow:0 20px 70px #14231d55}
+dialog::backdrop{background:#0d1c17aa}.modal{padding:18px}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modalhead h3{margin:0}.close{background:#edf1ee;color:#20372e;padding:7px 11px}
+.formrow{margin:12px 0}.formrow label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.notice{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">Laundry Hisab</div><div class="sub">Daily kapde • Monthly bill</div></div><span class="pill">Offline ready</span></div></header>
+<main>
+ <div class="monthrow"><h2 id="monthTitle">Monthly Hisab</h2><input id="monthPicker" type="month" aria-label="Month"></div>
+ <section class="stats">
+  <div class="stat"><small>Customers</small><strong id="statCustomers">0</strong></div>
+  <div class="stat"><small>Press pieces</small><strong id="statPress">0</strong></div>
+  <div class="stat"><small>Month bill</small><strong id="statBill">₹0</strong></div>
+  <div class="stat"><small>Pending</small><strong id="statDue">₹0</strong></div>
+ </section>
+ <div class="toolbar"><input id="search" placeholder="Customer name search..." aria-label="Search customer"><button id="addCustomerBtn">+ Add customer</button></div>
+ <div class="sectiontitle"><h3>Customer list</h3><span class="pill" id="monthLabel"></span></div>
+ <div id="customerList"></div>
+ <section class="card">
+  <h3>Monthly payment / हिसाब</h3>
+  <div class="entry"><span>Month total bill</span><strong id="monthBill">₹0</strong></div>
+  <div class="entry"><span>Payment received</span><strong id="monthPaid">₹0</strong></div>
+  <div class="entry"><span>Remaining balance</span><strong id="monthPending">₹0</strong></div>
+  <div class="actions" style="margin-top:12px"><button id="paymentBtn">Record monthly payment</button><button class="secondary" id="exportBtn">Backup data</button><button class="secondary" id="importBtn">Restore backup</button></div>
+  <input type="file" id="importFile" accept="application/json" hidden>
+  <div class="notice">Daily bill automatically add hota rahega. Customer se payment mahine ke end mein record karein. Purane months ka hisab month selector se dekhein.</div>
+ </section>
+ <footer>Data is saved on this device. Please take a backup regularly.</footer>
+</main>
+
+<dialog id="customerDialog"><div class="modal">
+ <div class="modalhead"><h3 id="customerDialogTitle">Add customer</h3><button class="close" data-close="customerDialog">✕</button></div>
+ <div class="formrow"><label>Customer name</label><input id="customerName" placeholder="Customer ka naam"></div>
+ <div class="formrow"><label>Mobile number (optional)</label><input id="customerPhone" inputmode="tel" placeholder="Mobile number"></div>
+ <div class="actions"><button id="saveCustomerBtn">Save customer</button><button class="secondary" id="customerPaymentBtn" type="button" hidden>Record monthly payment</button></div>
+</div></dialog>
+
+<dialog id="entryDialog"><div class="modal">
+ <div class="modalhead"><div><h3 id="entryCustomerName">Daily entry</h3><div class="sub" style="color:#687770">Date automatically selected</div></div><button class="close" data-close="entryDialog">✕</button></div>
+ <div class="formrow"><label>Date</label><input type="date" id="entryDate"></div>
+ <div class="grid3">
+  <div class="field"><label>Press pieces × ₹8</label><input type="number" min="0" step="1" id="pressCount" value="0"></div>
+  <div class="field"><label>Bedsheet × ₹30</label><input type="number" min="0" step="1" id="bedCount" value="0"></div>
+  <div class="field"><label>Dry clean × ₹80</label><input type="number" min="0" step="1" id="dryCount" value="0"></div>
+ </div>
+ <div class="totalbar"><span>Today's amount</span><strong id="dailyTotal">₹0</strong></div>
+ <div class="actions"><button id="saveEntryBtn">Save daily entry</button><button class="secondary" id="historyBtn">View this month's entries</button></div>
+ <div id="entryHistory"></div>
+ <div class="notice">Press mein sirf total pieces likhein — shirt/pant ki alag details ki zaroorat nahi.</div>
+</div></dialog>
+
+<dialog id="paymentDialog"><div class="modal">
+ <div class="modalhead"><h3>Monthly payment</h3><button class="close" data-close="paymentDialog">✕</button></div>
+ <div class="formrow"><label>Payment received amount (₹)</label><input id="paymentAmount" type="number" min="0" step="1" placeholder="Amount received"></div>
+ <div class="formrow"><label>Payment date</label><input id="paymentDate" type="date"></div>
+ <div class="actions"><button id="savePaymentBtn">Save payment</button></div>
+ <div class="notice">Agar customer ne ek se zyada baar payment diya hai, har baar received amount enter karein. App total paid aur balance jod dega.</div>
+</div></dialog>
+<script src="app.js"></script>
+</body></html>
